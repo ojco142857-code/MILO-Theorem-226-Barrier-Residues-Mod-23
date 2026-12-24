@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Barrera modular en $\mathbb{F}_{23}[i]$ para el primo $r = 40\,357$: clasificación exacta de residuos de fase y obstrucción $6 \mid c$}}\\[0.35em]
+{\large Teorema \#226 del Índice Maestro de MILO (\path{barrier_residues})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 23 de diciembre de 2026}
+\end{center}
+
+\begin{abstract}
+En el Bloque Modular~1 del Código~\#1 de MILO (\path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}, líneas 312--314), el Teorema~\#226 (\path{barrier_residues}) caracteriza los exponentes $c \in \mathrm{Fin}\,12$ para los cuales la potencia $h^c$ de la fase gaussiana normalizada $h = (8, 11) \in \mathbb{F}_{23}[i]^\times$ —asociada al primo $r = 40\,357 = 129^2 + 154^2 \equiv 15 \pmod{23}$— cae sobre el eje real: $(h^c)_2 = 0 \iff c \bmod 6 = 0$. El presente trabajo desarrolla la estructura completa del subgrupo cíclico $\langle h \rangle \subset S^1(\mathbb{F}_{23})$ de orden exacto $12$ (el único subgrupo de cuadrados dentro del círculo unitario $S^1(\mathbb{F}_{23})$ de orden $24 = 23 + 1$) y certifica formalmente en Lean~4.36.0 + Mathlib cinco motores estructurales: norma $1$ y simetría antipodal $h^{c+6} = -h^c$, extensión periódica a todo $c \in \mathbb{N}$ con clasificación simultánea del eje imaginario ($c \equiv 3 \pmod 6$) y del orden $12$ ($12 \mid c$), exclusión inmediata de todo exponente impar o no divisible por $3$, invariancia bajo conjugación gaussiana $\bar{h} = (8, 12)$ junto con el puente aritmético hacia $r = 40\,357$, y necesidad del orden exacto $12$ frente a los subgrupos propios generados por $h^2$, $h^3$ y $h^4$, todo corroborado independientemente en SymPy~1.14.0.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3 \times 3$, nivel $N_3$, anillo gaussiano $\mathbb{F}_{23}[i]$, primo $40\,357$, barrera modular $6 \mid c$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$) permanece abierto desde el siglo XVIII~\cite{bremner1999,cain2019,romeyamagishi2021,auelsinger2024}. En el proyecto MILO, tras el cierre formal de Nivel~1 ($N_1$) y Nivel~2 ($N_2$), el estudio del Nivel~3 ($N_3$) en el Código~\#1 reduce las ecuaciones gaussianas de factores primos $p \equiv 1 \pmod 4$ a fases unitarias en cuerpos finitos cuadráticos $\mathbb{F}_q[i]$ con $q \equiv 3 \pmod 4$ inerte en $\mathbb{Z}[i]$.
+
+En particular, para el primo $r = 40\,357 = 129^2 + 154^2 \equiv 1 \pmod 4$ y el módulo inerte $q = 23 \equiv 3 \pmod 4$, el Teorema~\#225 (\path{barrier_constant}) establece la normalización de fase $h = (8, 11) \in \mathbb{F}_{23}[i]$ tal que $h \cdot (40\,357^2, 0) = (129, 154)^4$ en $\mathbb{F}_{23}[i]$, con $h^6 = (-1, 0)$ y $h^{12} = (1, 0)$. El Teorema~\#226 (\path{barrier_residues}, líneas 312--314 de \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}) da el criterio exacto de anulación de la parte imaginaria en el período fundamental $\mathrm{Fin}\,12$:
+
+\begin{quote}
+\textbf{Teorema \#226.} \emph{Para \path{barrier_residues}, sea $h = (8, 11) \in G(\mathbb{Z}/23\mathbb{Z})$ (definido como \path{hr40357_23}). Para todo $c \in \mathrm{Fin}\,12$ se cumple:}
+\[
+  \bigl(\mathrm{gp}\; h\; c\bigr)_2 = 0 \iff c \bmod 6 = 0.
+\]
+\end{quote}
+
+\medskip
+\noindent\textbf{Delimitación honesta del alcance.} Este artículo certifica incondicionalmente la caracterización exacta de residuos de fase del Teorema~\#226 en $\mathrm{Fin}\,12$, su levantamiento periódico a todo $c \in \mathbb{N}$ ($6 \mid c$), la exclusión de exponentes impares y de no múltiplos de $3$, la invariancia bajo conjugación gaussiana $\bar{h} = (8, 12)$ y la necesidad del orden exacto $12$. No cierra por sí solo toda la familia $L = 5^a \cdot 17 \cdot 661$, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Geometría del círculo unitario $S^1(\mathbb{F}_{23})$ y órbita de $h = (8, 11)$}
+
+Como $23 \equiv 3 \pmod 4$, el polinomio $X^2 + 1$ es irreducible en $\mathbb{F}_{23}[X]$ y el anillo gaussiano modular $G(\mathbb{Z}/23\mathbb{Z}) \cong \mathbb{F}_{23}[i]$ es el cuerpo finito $\mathbb{F}_{23^2}$ de $529$ elementos. Su norma multiplicativa $N(a, b) = a^2 + b^2 \in \mathbb{F}_{23}$ es un homomorfismo sobreyectivo $\mathbb{F}_{23}[i]^\times \to \mathbb{F}_{23}^\times$ cuyo núcleo es el círculo unitario
+\[
+  S^1(\mathbb{F}_{23}) = \{(a, b) \in \mathbb{F}_{23}^2 : a^2 + b^2 = 1\},
+\]
+un grupo cíclico de orden $|S^1(\mathbb{F}_{23})| = 23 + 1 = 24$.
+
+Para $h = (8, 11) \in \mathbb{F}_{23}[i]$, la norma satisface $8^2 + 11^2 = 64 + 121 = 185 = 8 \cdot 23 + 1 \equiv 1 \pmod{23}$, de modo que $h \in S^1(\mathbb{F}_{23})$ y toda potencia $h^c$ conserva norma $1$. Más aún, como $h$ proviene de una cuarta potencia normalizada ($h = \pi_{40357}^4 / r^2$ en $\mathbb{F}_{23}[i]$), $h$ es un cuadrado en $S^1(\mathbb{F}_{23})$, por lo que su orden divide necesariamente a $24 / 2 = 12$. El cálculo explícito de las doce potencias (Tabla~1) demuestra que $\operatorname{ord}(h) = 12$ exactamente, por lo que $\langle h \rangle$ coincide con el único subgrupo de cuadrados de $S^1(\mathbb{F}_{23})$.
+
+\begin{center}
+{\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|r|c|c|c|c|l|}
+\hline
+$c$ & $h^c \pmod{23}$ & $a^2 + b^2 \pmod{23}$ & $(h^c)_2 = 0$ & $(h^c)_1 = 0$ & Interpretación en $\mathbb{F}_{23}[i]$ \\
+\hline
+$0$ & $(1, 0)$ & $1$ & Sí & No & Identidad $+1$ (eje real) \\
+$1$ & $(8, 11)$ & $1$ & No & No & Generador $h$ (\path{hr40357_23}) \\
+$2$ & $(12, 15)$ & $1$ & No & No & $h^2$ (orden $6$) \\
+$3$ & $(0, 22)$ & $1$ & No & Sí & Polo $-i$ (eje imaginario) \\
+$4$ & $(11, 15)$ & $1$ & No & No & $h^4$ (orden $3$) \\
+$5$ & $(15, 11)$ & $1$ & No & No & $-h^{11} = -\bar{h}$ \\
+$6$ & $(22, 0)$ & $1$ & Sí & No & Antípoda $-1$ (eje real) \\
+$7$ & $(15, 12)$ & $1$ & No & No & $-h$ \\
+$8$ & $(11, 8)$ & $1$ & No & No & $-h^2$ \\
+$9$ & $(0, 1)$ & $1$ & No & Sí & Polo $+i$ (eje imaginario) \\
+$10$ & $(12, 8)$ & $1$ & No & No & $-h^4$ \\
+$11$ & $(8, 12)$ & $1$ & No & No & Inverso y conjugado $\bar{h} = h^{-1}$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Órbita completa de orden $12$ de $h = (8, 11)$ en el círculo unitario $S^1(\mathbb{F}_{23})$.}
+\end{center}
+
+\section{Motores estructurales certificados}
+
+El objetivo Lake \path{Teorema226BarrierResiduesVerificado.lean} importa el extracto puro \path{Teorema226BarrierResidues.lean} y certifica cinco motores estructurales:
+
+\begin{enumerate}
+  \item \textbf{Motor 1 — Norma unitaria, polos y simetría antipodal (\path{orbita_completa_y_simetria_antipodal_226}):} Certifica que $a^2 + b^2 = 1$ en toda la órbita $\mathrm{Fin}\,12$, fija los cuatro polos cardinales $h^3 = (0, -1)$, $h^6 = (-1, 0)$, $h^9 = (0, 1)$, $h^{12} = (1, 0)$ y demuestra la identidad universal $h^{c + 6} = -h^c$ para todo $c \in \mathbb{N}$.
+  \item \textbf{Motor 2 — Clasificación de ejes y levantamiento periódico (\path{clasificacion_ejes_y_extension_periodica_226}):} Reduce cualquier $c \in \mathbb{N}$ módulo $12$ mediante $h^c = h^{c \bmod 12}$ y levanta el Teorema~\#226 a tres equivalencias globales:
+  \[
+    (h^c)_2 = 0 \iff 6 \mid c, \qquad (h^c)_1 = 0 \iff c \equiv 3 \pmod 6, \qquad h^c = (1, 0) \iff 12 \mid c.
+  \]
+  \item \textbf{Motor 3 — Exclusión aritmética de impares y no múltiplos de $3$ (\path{exclusion_impar_y_coprimo_con_6_226}):} Como $6 \mid c$ exige simultáneamente $2 \mid c$ y $3 \mid c$, ningún exponente impar ($c \equiv 1 \pmod 2$) ni ningún exponente con $3 \nmid c$ puede anular la componente imaginaria $(h^c)_2$. Además, la anulación de la parte real $(h^c)_1 = 0$ fuerza $c$ impar y $3 \mid c$, garantizando la disjunción estricta de ambos ejes.
+  \item \textbf{Motor 4 — Invariancia bajo conjugación gaussiana y puente con $r = 40\,357$ (\path{invariancia_conjugacion_y_puente_40357_226}):} Demuestra $\bar{h}^c = \overline{h^c}$ para todo $c \in \mathbb{N}$, de donde $((\bar{h}^c)_2 = 0) \iff 6 \mid c$ sin depender de la orientación elegida para $\pi_{40357} = 129 \pm 154 i$, y certifica $129^2 + 154^2 = 40\,357$, $40\,357 \equiv 15 \pmod{23}$ y $h \cdot (40\,357^2, 0) = (129, 154)^4$ en $\mathbb{F}_{23}[i]$.
+  \item \textbf{Motor 5 — Necesidad del orden $12$ (\path{necesidad_orden_y_contraste_226}):} Contrasta $\langle h \rangle$ con sus subgrupos propios: para $h^2 = (12, 15)$ (orden $6$) se tiene $(h^2)^3 = (-1, 0)$ con exponente impar $c = 3$; para $h^3 = (0, 22)$ (orden $4$) se tiene $(h^3)^2 = (-1, 0)$ con $3 \nmid 2$; y para $h^4 = (11, 15)$ (orden $3$) se tiene $(h^4)^3 = (1, 0)$ con $c = 3$ impar. Así, el orden exacto $12$ es indispensable para obtener simultáneamente la obstrucción $2 \mid c$ y la obstrucción $3 \mid c$.
+\end{enumerate}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La verificación formal se ejecutó en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) en Lean~4.36.0 + Mathlib y se contrastó en SymPy~1.14.0:
+\begin{itemize}
+  \item Extracto puro: \path{Teorema226BarrierResidues.lean} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake: \path{Teorema226BarrierResiduesVerificado.lean} (cinco motores y Teorema Maestro, \path{EXIT_CODE_2 = 0}).
+  \item Comprobación simbólica: \path{PRUEBAS/verificar_teorema_226_sympy.py} (salida \path{ALL_OK}).
+\end{itemize}
+Todas las declaraciones compilaron con \path{0} errores, \path{0} advertencias, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~2 resume la correspondencia formal.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.8cm}|p{4.4cm}|p{4.0cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{barrier_residues} & Teorema \#226 oficial en $\mathrm{Fin}\,12$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{orbita_completa_y_simetria_antipodal_226} & Motor 1: norma $1$, polos y $h^{c+6} = -h^c$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{clasificacion_ejes_y_extension_periodica_226} & Motor 2: levantamiento a $\mathbb{N}$ ($6 \mid c$, $12 \mid c$) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{exclusion_impar_y_coprimo_con_6_226} & Motor 3: obstrucciones $2 \mid c$ y $3 \mid c$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{invariancia_conjugacion_y_puente_40357_226} & Motor 4: invariancia $\bar{h}$ y puente $40\,357$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_orden_y_contraste_226} & Motor 5: contraste con $h^2$, $h^3$ y $h^4$ & \path{propext}, \path{Quot.sound} \\
+\path{teorema_226_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{On magic squares of squares}, manuscrito de referencia sobre el problema $3 \times 3$ (2019).
+\bibitem{romeyamagishi2021} N.~Rome y S.~Yamagishi, \emph{On the existence of magic squares of squares}, arXiv:2109.14633 (2021).
+\bibitem{auelsinger2024} A.~Auel y B.~Singer, \emph{Magic squares of squares and rational points on surfaces}, comunicación sobre geometría diofántica de cuadrados mágicos (2024).
+\bibitem{milo226} G.~A.~Rojas Avilés, \emph{Fuente formal en MILO:} \path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}, líneas 312--314, Teorema~\#226 (\path{barrier_residues}).
+\bibitem{demo226} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#226 de MILO}, documento adjunto \path{Demostracion_Completa_Teorema_226.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

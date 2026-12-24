@@ -1,0 +1,25 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 19:24:36
+PAQUETE: 105_Teorema_226_Barrier_Residues (Teorema #226 - barrier_residues)
+--- Archivo 1: Teorema226BarrierResidues.lean ---
+'MILO.CierreFamilia_5a_17_661.Bloque1.barrier_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema226BarrierResiduesVerificado.lean ---
+'MILO.CierreFamilia_5a_17_661.Bloque1.barrier_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema226Verificado.orbita_completa_y_simetria_antipodal_226' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema226Verificado.clasificacion_ejes_y_extension_periodica_226' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema226Verificado.exclusion_impar_y_coprimo_con_6_226' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema226Verificado.invariancia_conjugacion_y_puente_40357_226' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema226Verificado.necesidad_orden_y_contraste_226' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema226Verificado.teorema_226_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

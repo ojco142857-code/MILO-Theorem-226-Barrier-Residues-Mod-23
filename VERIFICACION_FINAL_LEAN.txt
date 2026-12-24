@@ -1,0 +1,67 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #226 de MILO (barrier_residues)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-23 19:24:36
+Paquete: 105_Teorema_226_Barrier_Residues
+Fuente oficial en MILO: FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean (lineas 312-314)
+Seccion: Codigo #1 (Barrera modular en F_23[i] para r = 40357)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema226BarrierResidues.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - MILO.CierreFamilia_5a_17_661.Bloque1.barrier_residues:
+      [propext, Classical.choice, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema226BarrierResiduesVerificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - MILO.CierreFamilia_5a_17_661.Bloque1.barrier_residues:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema226Verificado.orbita_completa_y_simetria_antipodal_226:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema226Verificado.clasificacion_ejes_y_extension_periodica_226:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema226Verificado.exclusion_impar_y_coprimo_con_6_226:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema226Verificado.invariancia_conjugacion_y_puente_40357_226:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema226Verificado.necesidad_orden_y_contraste_226:
+      [propext, Quot.sound]
+    - MILO.Teorema226Verificado.teorema_226_maestro:
+      [propext, Classical.choice, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_226_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - Orbita completa de orden 12 de h = (8, 11) en S^1(F_23) (|S^1(F_23)| = 24).
+  - Equivalencias (h^c)_2 = 0 <-> 6 | c, (h^c)_1 = 0 <-> c % 6 = 3, h^c = (1,0) <-> 12 | c.
+  - Invariancia bajo conjugacion conj(h) = (8, 12), puente con 40357 = 129^2 + 154^2,
+    y contraste con h^2, h^3, h^4.
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #226 (barrier_residues), sus cinco
+motores estructurales y el Teorema Maestro del paquete.
+No cierra globalmente Nivel 3 (N3) ni el problema 9/9 estrictamente positivo
+para omega(E) >= 4.
+================================================================================

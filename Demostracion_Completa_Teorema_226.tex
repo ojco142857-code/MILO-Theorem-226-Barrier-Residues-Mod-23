@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\stepcounter{tablacnt}\par\medskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip}
+
+\begin{document}
+
+\begin{center}
+{\LARGE \textbf{Demostración Completa del Teorema \#226 de MILO}}\\[0.35em]
+{\large Barrera modular en $\mathbb{F}_{23}[i]$ para $r = 40\,357$: residuos de fase y obstrucción $6 \mid c$ (\path{barrier_residues})}\\[0.55em]
+{\normalsize Guillermo Antonio Rojas Avilés}\\
+{\small MILO, Honda, Tolima, Colombia \;|\; \url{https://cuadradosmagicos3x3.com/}}\\
+{\small 23 de diciembre de 2026}
+\end{center}
+
+\section{Introducción y alcance del resultado}
+
+En el programa MILO para el problema abierto del cuadrado mágico $3 \times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas con las ocho sumas mágicas iguales a $3 E^2$), los niveles $N_1$ y $N_2$ están cerrados y el ataque a Nivel~3 ($N_3$) en el Bloque Modular~1 del Código~\#1 (\path{FORMAL_N3/Codigo01_MILO661_Bloque1_Mod7_Normas_Barrera.lean}, líneas 312--314) estudia la fase gaussiana normalizada $h = (8, 11) \in G(\mathbb{Z}/23\mathbb{Z}) \cong \mathbb{F}_{23}[i]$ asociada al primo $r = 40\,357 = 129^2 + 154^2$.
+
+\begin{quote}
+\textbf{Enunciado completo (Teorema \#226).} \emph{Para \path{barrier_residues}, sean $G(R) = R \times R$ con multiplicación gaussiana $\mathrm{gm}\,(a, b)\,(c, d) = (ac - bd, ad + bc)$, potenciación recursiva $\mathrm{gp}\,z\,0 = (1, 0)$, $\mathrm{gp}\,z\,(n + 1) = \mathrm{gm}\,(\mathrm{gp}\,z\,n)\,z$, y $h = (8, 11) \in G(\mathbb{Z}/23\mathbb{Z})$ (definido como \path{hr40357_23}). Para todo $c \in \mathrm{Fin}\,12$:}
+\[
+  \bigl(\mathrm{gp}\; h\; c\bigr)_2 = 0 \iff c \bmod 6 = 0.
+\]
+\end{quote}
+
+Sobre este núcleo, el paquete autocontenido \path{105_Teorema_226_Barrier_Residues} certifica en Lean~4.36.0 + Mathlib cinco motores estructurales y un Teorema Maestro unificado:
+\begin{itemize}
+  \item \textbf{Motor 1 (\path{orbita_completa_y_simetria_antipodal_226}):} norma $a^2 + b^2 = 1$ en toda la órbita $\mathrm{Fin}\,12$, polos cardinales $h^3 = (0, -1)$, $h^6 = (-1, 0)$, $h^9 = (0, 1)$, $h^{12} = (1, 0)$ y simetría antipodal universal $h^{c + 6} = -h^c$ para todo $c \in \mathbb{N}$.
+  \item \textbf{Motor 2 (\path{clasificacion_ejes_y_extension_periodica_226}):} levantamiento periódico a todo $c \in \mathbb{N}$: $(h^c)_2 = 0 \iff 6 \mid c$, $(h^c)_1 = 0 \iff c \equiv 3 \pmod 6$, y $h^c = (1, 0) \iff 12 \mid c$.
+  \item \textbf{Motor 3 (\path{exclusion_impar_y_coprimo_con_6_226}):} exclusión de todo exponente impar ($c \equiv 1 \pmod 2 \implies (h^c)_2 \ne 0$) y de todo no múltiplo de $3$ ($3 \nmid c \implies (h^c)_2 \ne 0$), más disjunción de los ejes real e imaginario.
+  \item \textbf{Motor 4 (\path{invariancia_conjugacion_y_puente_40357_226}):} invariancia exacta bajo conjugación gaussiana $\bar{h}^c = \overline{h^c}$ (manteniendo $((\bar{h}^c)_2 = 0) \iff 6 \mid c$) y puente aritmético con $r = 40\,357 = 129^2 + 154^2 \equiv 15 \pmod{23}$.
+  \item \textbf{Motor 5 (\path{necesidad_orden_y_contraste_226}):} necesidad del orden exacto $12$ mediante contraste explícito con los subgrupos propios $\langle h^2 \rangle$, $\langle h^3 \rangle$ y $\langle h^4 \rangle$.
+\end{itemize}
+
+\noindent\textbf{Delimitación honesta del alcance.} Esta demostración certifica incondicionalmente el Teorema~\#226 y sus cinco motores sobre $\mathbb{F}_{23}[i]$ y $\mathbb{N}$. No cierra por sí sola toda la familia $L = 5^a \cdot 17 \cdot 661$, no cierra globalmente Nivel~3 ($N_3$) ni resuelve el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Aritmética de $G(\mathbb{Z}/23\mathbb{Z})$ y cálculo exacto de la órbita (Teorema \#226 y Motor 1)}
+
+En el anillo conmutativo $G(R) = R \times R$, la multiplicación gaussiana $\mathrm{gm}\,(a, b)\,(c, d) = (ac - bd, ad + bc)$ es asociativa porque, para cualesquiera $x = (x_1, x_2)$, $y = (y_1, y_2)$ y $z = (z_1, z_2)$:
+\begin{align*}
+  \bigl(\mathrm{gm}\,(\mathrm{gm}\,x\,y)\,z\bigr)_1 &= (x_1 y_1 - x_2 y_2) z_1 - (x_1 y_2 + x_2 y_1) z_2 \\
+  &= x_1 (y_1 z_1 - y_2 z_2) - x_2 (y_1 z_2 + y_2 z_1) = \bigl(\mathrm{gm}\,x\,(\mathrm{gm}\,y\,z)\bigr)_1, \\
+  \bigl(\mathrm{gm}\,(\mathrm{gm}\,x\,y)\,z\bigr)_2 &= (x_1 y_1 - x_2 y_2) z_2 + (x_1 y_2 + x_2 y_1) z_1 \\
+  &= x_1 (y_1 z_2 + y_2 z_1) + x_2 (y_1 z_1 - y_2 z_2) = \bigl(\mathrm{gm}\,x\,(\mathrm{gm}\,y\,z)\bigr)_2.
+\end{align*}
+De la asociatividad se deduce por inducción sobre $b \in \mathbb{N}$ la ley aditiva de exponentes $\mathrm{gp}\,z\,(a + b) = \mathrm{gm}\,(\mathrm{gp}\,z\,a)\,(\mathrm{gp}\,z\,b)$.
+
+Tomando $R = \mathbb{Z}/23\mathbb{Z}$ y $h = (8, 11)$, verificamos primero que $h$ tiene norma unitaria ($8^2 + 11^2 = 185 = 8 \cdot 23 + 1 \equiv 1 \pmod{23}$) y calculamos recursivamente las primeras seis potencias módulo $23$:
+\begin{align*}
+  h^0 &= (1, 0), \qquad h^1 = (8, 11), \\
+  h^2 &= (8^2 - 11^2,\; 2 \cdot 8 \cdot 11) = (-57, 176) \equiv (12, 15) \pmod{23}, \\
+  h^3 &= (12 \cdot 8 - 15 \cdot 11,\; 12 \cdot 11 + 15 \cdot 8) = (-69, 252) \equiv (0, 22) = (0, -1) \pmod{23}, \\
+  h^4 &= (0 \cdot 8 - (-1) \cdot 11,\; 0 \cdot 11 + (-1) \cdot 8) = (11, -8) \equiv (11, 15) \pmod{23}, \\
+  h^5 &= (11 \cdot 8 - 15 \cdot 11,\; 11 \cdot 11 + 15 \cdot 8) = (-77, 241) \equiv (15, 11) \pmod{23}, \\
+  h^6 &= (15 \cdot 8 - 11 \cdot 11,\; 15 \cdot 11 + 11 \cdot 8) = (-1, 253) \equiv (22, 0) = (-1, 0) \pmod{23}.
+\end{align*}
+Como $h^6 = (-1, 0)$, la ley aditiva $\mathrm{gp}\,h\,(c + 6) = \mathrm{gm}\,(\mathrm{gp}\,h\,c)\,(-1, 0)$ entrega inmediatamente la simetría antipodal universal $h^{c + 6} = -h^c = \mathrm{gn}\,(h^c)$ para todo $c \in \mathbb{N}$. En particular:
+\begin{align*}
+  h^7 &= -h^1 = (15, 12), & h^8 &= -h^2 = (11, 8), & h^9 &= -h^3 = (0, 1), \\
+  h^{10} &= -h^4 = (12, 8), & h^{11} &= -h^5 = (8, 12), & h^{12} &= -h^6 = (1, 0).
+\end{align*}
+La Tabla~1 resume las doce potencias de la órbita junto con la verificación entera de la norma $a^2 + b^2 \equiv 1 \pmod{23}$ y el estado de ambos ejes coordenados.
+
+\begin{center}
+{\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|r|c|r|c|c|l|}
+\hline
+$c$ & $h^c = (a, b)$ & $a^2 + b^2$ en $\mathbb{Z}$ & $(h^c)_2 = 0$ & $(h^c)_1 = 0$ & Emparejamiento antipodal \\
+\hline
+$0$ & $(1, 0)$ & $1$ & Sí & No & $+1$ (antípoda: $h^6 = -1$) \\
+$1$ & $(8, 11)$ & $185 = 8 \cdot 23 + 1$ & No & No & $h$ (antípoda: $h^7 = -h$) \\
+$2$ & $(12, 15)$ & $369 = 16 \cdot 23 + 1$ & No & No & $h^2$ (antípoda: $h^8 = -h^2$) \\
+$3$ & $(0, 22)$ & $484 = 21 \cdot 23 + 1$ & No & Sí & $-i$ (antípoda: $h^9 = +i$) \\
+$4$ & $(11, 15)$ & $346 = 15 \cdot 23 + 1$ & No & No & $h^4$ (antípoda: $h^{10} = -h^4$) \\
+$5$ & $(15, 11)$ & $346 = 15 \cdot 23 + 1$ & No & No & $h^5$ (antípoda: $h^{11} = \bar{h}$) \\
+$6$ & $(22, 0)$ & $484 = 21 \cdot 23 + 1$ & Sí & No & $-1 = -h^0$ \\
+$7$ & $(15, 12)$ & $369 = 16 \cdot 23 + 1$ & No & No & $-h = -h^1$ \\
+$8$ & $(11, 8)$ & $185 = 8 \cdot 23 + 1$ & No & No & $-h^2$ \\
+$9$ & $(0, 1)$ & $1$ & No & Sí & $+i = -h^3$ \\
+$10$ & $(12, 8)$ & $208 = 9 \cdot 23 + 1$ & No & No & $-h^4$ \\
+$11$ & $(8, 12)$ & $208 = 9 \cdot 23 + 1$ & No & No & $\bar{h} = h^{-1} = -h^5$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Verificación explícita de la órbita de orden $12$ de $h = (8, 11)$ en $S^1(\mathbb{F}_{23})$.}
+\end{center}
+
+Inspeccionando la cuarta columna de la Tabla~1, la componente imaginaria $(h^c)_2 \pmod{23}$ se anula única y exactamente en $c = 0$ y $c = 6$, es decir, $(h^c)_2 = 0 \iff c \bmod 6 = 0$. Esto completa la demostración directa del Teorema~\#226 (\path{barrier_residues}). $\square$
+
+Asimismo, la primera coordenada $(h^c)_1 \pmod{23}$ se anula únicamente en $c = 3$ y $c = 9$ ($c \bmod 6 = 3$), y la identidad $(1, 0)$ aparece solamente en $c = 0$. Estructuralmente, como $23 \equiv 3 \pmod 4$, el anillo $\mathbb{F}_{23}[i]$ es el cuerpo finito $\mathbb{F}_{23^2}$ cuyo grupo multiplicativo $\mathbb{F}_{23^2}^\times$ es cíclico de orden $23^2 - 1 = 528 = 22 \cdot 24$. El núcleo de la norma $N : \mathbb{F}_{23^2}^\times \to \mathbb{F}_{23}^\times$ es el círculo unitario $S^1(\mathbb{F}_{23})$, cíclico de orden $24$. Al tener orden exacto $12$, el subgrupo $\langle h \rangle$ coincide con el único subgrupo de índice $2$ (el subgrupo de los cuadrados) dentro de $S^1(\mathbb{F}_{23})$.
+
+\section{Paso 2: Levantamiento periódico a $\mathbb{N}$ y obstrucciones aritméticas (Motores 2 y 3)}
+
+Sea $T = 12$. Como $h^{12} = (1, 0)$, por inducción sobre $q \in \mathbb{N}$ se prueba $h^{12 q} = (1, 0)$, y mediante la división euclidiana $c = (c \bmod 12) + 12 \cdot \lfloor c / 12 \rfloor$ se obtiene:
+\[
+  h^c = \mathrm{gm}\,(h^{c \bmod 12})\,(h^{12 \lfloor c / 12 \rfloor}) = \mathrm{gm}\,(h^{c \bmod 12})\,(1, 0) = h^{c \bmod 12}.
+\]
+Aplicando los criterios de $\mathrm{Fin}\,12$ a $r = c \bmod 12 \in \{0, \dots, 11\}$:
+\begin{enumerate}
+  \item \textbf{Eje real:} $(h^c)_2 = 0 \iff (h^r)_2 = 0 \iff r \bmod 6 = 0 \iff c \bmod 6 = 0 \iff 6 \mid c$.
+  \item \textbf{Eje imaginario:} $(h^c)_1 = 0 \iff (h^r)_1 = 0 \iff r \bmod 6 = 3 \iff c \bmod 6 = 3$.
+  \item \textbf{Orden multiplicativo exacto:} $h^c = (1, 0) \iff h^r = (1, 0) \iff r = 0 \iff 12 \mid c$.
+\end{enumerate}
+
+De la caracterización global $(h^c)_2 = 0 \iff 6 \mid c$ se siguen instantáneamente las obstrucciones del Motor~3:
+\begin{itemize}
+  \item Si $c$ es impar ($c \equiv 1 \pmod 2$), entonces $6 \nmid c$, luego $(h^c)_2 \ne 0$ (mecanismo exacto de \path{barrier_incompatible} en el Código~\#1).
+  \item Si $3 \nmid c$, entonces $6 \nmid c$, luego $(h^c)_2 \ne 0$.
+  \item Si $(h^c)_1 = 0$, entonces $c \equiv 3 \pmod 6$, por lo que $c \equiv 1 \pmod 2$, $3 \mid c$ y $(h^c)_2 \ne 0$: los dos ejes son estrictamente disjuntos en toda la órbita.
+\end{itemize}
+
+\section{Paso 3: Invariancia bajo conjugación, puente con $r = 40\,357$ y contraste de subgrupos (Motores 4 y 5)}
+
+Para la conjugación gaussiana $\mathrm{gc}\,(a, b) = (a, -b)$ en cualquier anillo conmutativo $R$, se verifica directamente la propiedad de homomorfismo multiplicativo:
+\begin{align*}
+  \mathrm{gm}\,(\mathrm{gc}\,z)\,(\mathrm{gc}\,w) &= (z_1 w_1 - (-z_2)(-w_2),\; z_1(-w_2) + (-z_2) w_1) \\
+  &= (z_1 w_1 - z_2 w_2,\; -(z_1 w_2 + z_2 w_1)) = \mathrm{gc}\,(\mathrm{gm}\,z\,w).
+\end{align*}
+Por inducción sobre $c \in \mathbb{N}$ resulta $\mathrm{gp}\,(\mathrm{gc}\,z)\,c = \mathrm{gc}\,(\mathrm{gp}\,z\,c)$. Para $z = h = (8, 11)$, la conjugada es $\bar{h} = (8, 12) = h^{11} = h^{-1}$ y su componente imaginaria cumple $(\bar{h}^c)_2 = -(h^c)_2$. En consecuencia:
+\[
+  (\bar{h}^c)_2 = 0 \iff -(h^c)_2 = 0 \iff (h^c)_2 = 0 \iff 6 \mid c.
+\]
+Esto demuestra que la elección de signo de la factorización gaussiana $40\,357 = (129 + 154 i)(129 - 154 i)$ no altera la barrera $6 \mid c$. El enlace aritmético con $r = 40\,357$ se verifica exactamente módulo $23$:
+\[
+  129^2 + 154^2 = 16\,641 + 23\,716 = 40\,357, \qquad 40\,357 = 1\,754 \cdot 23 + 15 \equiv 15 \pmod{23},
+\]
+\[
+  40\,357^2 \equiv 15^2 = 225 \equiv 18 \pmod{23}, \qquad (8, 11) \cdot (18, 0) \equiv (6, 14) \equiv (129, 154)^4 \pmod{23}.
+\]
+
+Por último, la Tabla~2 contrasta $\langle h \rangle$ con sus subgrupos propios no triviales (Motor~5), mostrando por qué el orden exacto $12$ es necesario para bloquear simultáneamente exponentes impares y no múltiplos de $3$.
+
+\begin{center}
+{\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{|l|c|c|l|l|}
+\hline
+\textbf{Generador} & \textbf{Orden} & \textbf{Condición eje real} & \textbf{Testigo de ruptura} & \textbf{Obstrucción perdida} \\
+\hline
+$h = (8, 11)$ & $12$ & $6 \mid c$ & Ninguno & Ninguna ($2 \mid c$ y $3 \mid c$) \\
+$h^2 = (12, 15)$ & $6$ & $3 \mid c$ & $(h^2)^3 = (-1, 0)$ & Pierde $2 \mid c$ ($c = 3$ impar) \\
+$h^3 = (0, 22)$ & $4$ & $2 \mid c$ & $(h^3)^2 = (-1, 0)$ & Pierde $3 \mid c$ ($3 \nmid 2$) \\
+$h^4 = (11, 15)$ & $3$ & $3 \mid c$ & $(h^4)^3 = (1, 0)$ & Pierde $2 \mid c$ ($c = 3$ impar) \\
+\hline
+\end{tabular}
+}
+\tablacaption{Contraste del generador de orden $12$ con los subgrupos propios de $\langle h \rangle$ en $S^1(\mathbb{F}_{23})$.}
+\end{center}
+
+\section{Paso 4: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete autocontenido \path{105_Teorema_226_Barrier_Residues} certifica en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) los dos archivos Lean~4.36.0 + Mathlib junto con SymPy~1.14.0:
+\begin{itemize}
+  \item \path{Teorema226BarrierResidues.lean}: extracto puro del Teorema~\#226 (\path{barrier_residues}) en \path{MILO.CierreFamilia_5a_17_661.Bloque1} (\path{EXIT_CODE_1 = 0}).
+  \item \path{Teorema226BarrierResiduesVerificado.lean}: objetivo Lake que importa el extracto puro y certifica los cinco motores estructurales junto con \path{teorema_226_maestro} (\path{EXIT_CODE_2 = 0}).
+  \item \path{PRUEBAS/verificar_teorema_226_sympy.py}: comprobación independiente de la órbita de orden $12$, el círculo unitario $|S^1(\mathbb{F}_{23})| = 24$, la conjugación y el contraste de subgrupos (salida \path{ALL_OK}).
+\end{itemize}
+
+A nivel táctico, la verificación formal prescinde completamente de \path{sorry}, \path{sorryAx} y \path{native_decide}: el Teorema~\#226 y los Motores~1 y 5 se deciden por evaluación exacta sobre $\mathrm{Fin}\,12$ y $\mathbb{Z}/23\mathbb{Z}$ (\path{fin_cases}, \path{decide}); la asociatividad y el homomorfismo de conjugación cierran por \path{ring}; y los Motores~2, 3 y 4 combinan periodicidad inductiva (\path{gp_mod_period}), aritmética entera lineal (\path{omega}) y propiedades de anillos conmutativos (\path{neg_eq_zero}). Todas las declaraciones dependen exclusivamente de axiomas estándar (\path{[propext, Classical.choice, Quot.sound]} y \path{[propext, Quot.sound]} en el Motor~5) con \path{0} errores, \path{0} advertencias y \path{LEAN_ACTIVOS: 0}. La Tabla~3 recoge el inventario completo.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.8cm}|p{4.4cm}|p{4.0cm}|}
+\hline
+\textbf{Declaración certificada} & \textbf{Papel en la demostración} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{barrier_residues} & Teorema \#226 oficial (Paso 1) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{orbita_completa_y_simetria_antipodal_226} & Motor 1: norma $1$, polos y $h^{c+6} = -h^c$ (Paso 1) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{clasificacion_ejes_y_extension_periodica_226} & Motor 2: extensión a $\mathbb{N}$ (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{exclusion_impar_y_coprimo_con_6_226} & Motor 3: obstrucciones $2 \mid c$, $3 \mid c$ (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{invariancia_conjugacion_y_puente_40357_226} & Motor 4: conjugación y $40\,357$ (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_orden_y_contraste_226} & Motor 5: contraste $h^2$, $h^3$, $h^4$ (Paso 3) & \path{propext}, \path{Quot.sound} \\
+\path{teorema_226_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen completo de declaraciones y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\noindent\textbf{Cierre honesto de alcance.} Queda certificada formalmente la caracterización de residuos de fase (\path{barrier_residues}, \#226), su levantamiento periódico a $\mathbb{N}$ ($6 \mid c$), la exclusión de impares y no múltiplos de $3$, la invariancia bajo conjugación gaussiana y la necesidad del orden exacto $12$. El cierre global de Nivel~3 ($N_3$) y el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos.
+
+\end{document}
